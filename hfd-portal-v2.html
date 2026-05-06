@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HFDportal – Mein Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a2e4a;
+    --ink-soft: #2c4a6e;
+    --paper: #f4f7fb;
+    --cream: #e8f0f8;
+    --accent: #0057a8;
+    --accent-light: #1a7fd4;
+    --gold: #f5a623;
+    --red: #e24b4a;
+    --surface: #ffffff;
+    --border: rgba(0,87,168,0.12);
+    --border-strong: rgba(0,87,168,0.22);
+    --shadow-lg: 0 8px 40px rgba(26,46,74,0.14);
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: 64px 1fr;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    grid-column: 1 / -1;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-size: 20px; font-weight: 700; color: var(--paper); letter-spacing: -0.3px; white-space: nowrap; }
+  .logo span { color: var(--gold); }
+  .topbar-center { flex: 1; display: flex; justify-content: center; }
+  .search-bar {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 16px; width: 380px; height: 38px;
+    color: rgba(255,255,255,0.45); font-size: 13.5px; font-family: 'Outfit', sans-serif;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .bell-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: rgba(255,255,255,0.6); position: relative;
+  }
+  .notif-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; border: 1.5px solid var(--ink); }
+  .avatar-small {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .sidebar-section { padding: 0 16px; margin-bottom: 4px; }
+  .sidebar-label { font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); opacity: 0.5; padding: 10px 10px 5px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; color: var(--ink-soft); transition: all 0.15s; text-decoration: none;
+  }
+  .nav-item:hover { background: var(--cream); color: var(--ink); }
+  .nav-item.active { background: var(--ink); color: white; font-weight: 500; }
+  .nav-item.active svg { opacity: 1; }
+  .nav-item svg { opacity: 0.55; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 20px; }
+  .nav-arrow { margin-left: auto; transition: transform 0.2s; opacity: 0.4; }
+  .nav-arrow.open { transform: rotate(90deg); }
+  .sub-items { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+  .sub-items.open { max-height: 120px; }
+  .sub-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px 7px 30px; border-radius: 8px; cursor: pointer;
+    font-size: 13.5px; color: var(--ink-soft); transition: background 0.13s; text-decoration: none;
+  }
+  .sub-item:hover { background: var(--cream); color: var(--ink); }
+  .format-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 10px 16px; }
+  .sidebar-profile { margin-top: auto; padding: 16px 16px 0; border-top: 1px solid var(--border); }
+  .profile-card-sm { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; background: var(--cream); cursor: pointer; }
+  .avatar-md { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-light)); display: flex; align-items: center; justify-content: center; color: white; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .profile-name { font-size: 13.5px; font-weight: 500; }
+  .profile-role { font-size: 11.5px; color: var(--ink-soft); opacity: 0.7; }
+
+  /* MAIN */
+  .main { overflow-y: auto; padding: 36px 40px; display: flex; flex-direction: column; gap: 32px; }
+
+  /* STATS */
+  .stats-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .stat-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex: 1; min-width: 160px; }
+  .stat-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .si-events { background: rgba(0,87,168,0.1); color: var(--accent); }
+  .si-formats { background: rgba(26,127,212,0.1); color: var(--accent-light); }
+  .si-docs { background: rgba(245,166,35,0.13); color: #c8880a; }
+  .stat-number { font-size: 26px; font-weight: 600; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--ink-soft); opacity: 0.7; margin-top: 2px; }
+
+  /* BANNER */
+  .next-event-banner { background: var(--ink); border-radius: var(--radius); padding: 28px 32px; display: flex; align-items: center; gap: 28px; position: relative; overflow: hidden; }
+  .next-event-banner::before { content: ''; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(26,127,212,0.4) 0%, transparent 70%); }
+  .date-block { background: var(--gold); border-radius: 10px; padding: 12px 18px; text-align: center; flex-shrink: 0; min-width: 70px; }
+  .date-month { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(26,46,74,0.65); }
+  .date-day { font-size: 34px; font-weight: 700; color: #1a2e4a; line-height: 1; }
+  .banner-info { flex: 1; min-width: 0; }
+  .banner-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+  .banner-title { font-size: 22px; font-weight: 600; color: white; margin-bottom: 8px; line-height: 1.25; }
+  .banner-meta { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .banner-actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; font-family: 'Outfit', sans-serif; transition: opacity 0.15s; text-decoration: none; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--ink); color: white; }
+  .btn-blue { background: var(--accent); color: white; }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--cream); opacity: 1; }
+  .btn-ghost-white { background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* SECTION */
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 19px; font-weight: 600; }
+  .section-link { font-size: 13px; color: var(--accent); cursor: pointer; text-decoration: none; border-bottom: 1px solid rgba(0,87,168,0.3); }
+
+  /* EVENTS */
+  .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .event-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.18s, box-shadow 0.18s; }
+  .event-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .event-card-top { height: 6px; }
+  .event-card-body { padding: 18px 20px 20px; }
+  .event-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .tag-live { background: rgba(245,166,35,0.15); color: #b87c08; }
+  .tag-upcoming { background: rgba(0,87,168,0.1); color: var(--accent); }
+  .tag-past { background: rgba(26,46,74,0.07); color: var(--ink-soft); }
+  .tag-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .event-card-body h3 { font-size: 16px; font-weight: 500; line-height: 1.3; margin-bottom: 8px; }
+  .event-meta { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+  .event-meta-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-soft); opacity: 0.75; }
+  .event-card-actions { display: flex; gap: 8px; }
+
+  /* LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+  .two-col-left { display: flex; flex-direction: column; gap: 24px; }
+  .two-col-right { display: flex; flex-direction: column; gap: 20px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .panel-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .panel-title { font-size: 14px; font-weight: 500; }
+  .panel-body { padding: 16px 18px; }
+
+  /* DISCUSSION */
+  .discussion-thread { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .discussion-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .discussion-title { font-size: 15px; font-weight: 500; }
+  .discussion-meta { font-size: 12px; color: var(--ink-soft); opacity: 0.6; }
+  .message-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .message-item { display: flex; gap: 12px; }
+  .message-av { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; }
+  .av1 { background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
+  .av2 { background: linear-gradient(135deg, #1a2e4a, #2c4a6e); }
+  .av3 { background: var(--gold); color: #1a2e4a !important; }
+  .message-author { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .message-author span { font-size: 11.5px; font-weight: 400; color: var(--ink-soft); opacity: 0.6; margin-left: 8px; }
+  .message-text { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+  .discussion-input { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+  .disc-input-field { flex: 1; background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; font-size: 13.5px; color: var(--ink-soft); opacity: 0.7; font-family: 'Outfit', sans-serif; }
+
+  /* MATERIALS */
+  .materials-list { display: flex; flex-direction: column; gap: 10px; }
+  .material-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.15s; }
+  .material-item:hover { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,87,168,0.06); }
+  .material-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+  .mi-pdf { background: rgba(245,166,35,0.12); }
+  .mi-video { background: rgba(0,87,168,0.1); }
+  .mi-slides { background: rgba(26,127,212,0.1); }
+  .material-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .material-meta { font-size: 12px; color: var(--ink-soft); opacity: 0.65; }
+  .material-dl { color: var(--accent); flex-shrink: 0; }
+
+  /* MEMBERS */
+  .members-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .member-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 50px; padding: 7px 14px 7px 8px; display: flex; align-items: center; gap: 9px; cursor: pointer; transition: all 0.15s; }
+  .member-chip:hover { border-color: var(--accent); background: rgba(0,87,168,0.04); }
+  .member-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+  .mav1 { background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
+  .mav2 { background: linear-gradient(135deg, #1a2e4a, #2c4a6e); }
+  .mav3 { background: var(--gold); color: #1a2e4a !important; }
+  .mav4 { background: linear-gradient(135deg, #0057a8, #3a9bd5); }
+  .mav5 { background: linear-gradient(135deg, #1a4b8c, #1a7fd4); }
+  .member-chip-name { font-size: 13px; font-weight: 500; }
+  .member-chip-inst { font-size: 11.5px; color: var(--ink-soft); opacity: 0.6; }
+
+  /* QUICK BTNS */
+  .quick-btn { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--ink-soft); border: 1px solid var(--border-strong); background: transparent; width: 100%; font-family: 'Outfit', sans-serif; transition: background 0.13s; text-align: left; }
+  .quick-btn:hover { background: var(--cream); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--ink); color: white; padding: 12px 22px; border-radius: 50px; font-size: 13.5px; font-weight: 500; box-shadow: 0 4px 24px rgba(0,0,0,0.22); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; font-family: 'Outfit', sans-serif; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 24px 20px; }
+    .two-col { grid-template-columns: 1fr; }
+    .banner-actions { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">HFD<span>portal</span></div>
+  <div class="topbar-center">
+    <div class="search-bar">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      Veranstaltungen, Materialien oder Mitglieder suchen …
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="bell-btn">
+      <div class="notif-dot"></div>
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </div>
+    <div class="avatar-small">MH</div>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a class="nav-item active" href="#" onclick="return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Übersicht
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Meine Veranstaltungen …'); return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Meine Veranstaltungen
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Materialien werden geladen …'); return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Materialien
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Nachrichten werden geöffnet …'); return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Nachrichten
+      <span class="nav-badge">2</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Formate</div>
+    <div class="nav-item" onclick="toggleFormats()" style="user-select:none">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Aktuelle Formate
+      <svg class="nav-arrow" id="fmt-arrow" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <div class="sub-items" id="fmt-sub">
+      <a class="sub-item" href="#" onclick="showToast('DigitalChangeMaker wird geöffnet …'); return false">
+        <div class="format-dot" style="background:var(--gold)"></div>
+        DigitalChangeMaker
+      </a>
+      <a class="sub-item" href="#" onclick="showToast('KI-Lab wird geöffnet …'); return false">
+        <div class="format-dot" style="background:var(--red)"></div>
+        KI-Lab
+      </a>
+    </div>
+    <a class="nav-item" href="#" onclick="showToast('Mitgliederverzeichnis …'); return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Mitgliederverzeichnis
+    </a>
+    <a class="nav-item" href="#" onclick="showToast('Arbeitsgruppen …'); return false">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Arbeitsgruppen
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+  <div style="flex:1"></div>
+
+  <div class="sidebar-profile">
+    <div class="profile-card-sm" onclick="showToast('Profil wird geöffnet …')">
+      <div class="avatar-md">MH</div>
+      <div>
+        <div class="profile-name">Maria Hoffmann</div>
+        <div class="profile-role">Universität Hamburg</div>
+      </div>
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-left:auto;opacity:0.3"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- Stats: 3 Kacheln (ohne Mitglieder-Zahl) -->
+  <div class="stats-row">
+    <div class="stat-pill">
+      <div class="stat-icon si-events"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div><div class="stat-number">12</div><div class="stat-label">Teilgenommene Formate</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-icon si-formats"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <div><div class="stat-number">8</div><div class="stat-label">Aktive Formate</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-icon si-docs"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div><div class="stat-number">24</div><div class="stat-label">Gespeicherte Materialien</div></div>
+    </div>
+  </div>
+
+  <!-- Nächste Veranstaltung -->
+  <div>
+    <div class="section-header"><div class="section-title">Nächste Veranstaltung</div></div>
+    <div class="next-event-banner">
+      <div class="date-block">
+        <div class="date-month">Mai</div>
+        <div class="date-day">14</div>
+      </div>
+      <div class="banner-info">
+        <div class="banner-label">KI-Lab mit kollegialer Fallberatung</div>
+        <div class="banner-title">Generative KI im Hochschulalltag – Erfahrungen teilen</div>
+        <div class="banner-meta">14:00–16:00 Uhr · Online via Videocall · 18 Teilnehmende angemeldet</div>
+      </div>
+      <div class="banner-actions">
+        <button class="btn btn-blue" onclick="showToast('Videocall wird geöffnet …')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Beitreten</button>
+        <button class="btn btn-ghost-white" onclick="showToast('Kalender-Einladung …')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Kalender</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="two-col-left">
+
+      <!-- Meine Veranstaltungen -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Meine Veranstaltungen</div>
+          <a class="section-link" href="#" onclick="showToast('Alle Veranstaltungen …'); return false">Alle anzeigen →</a>
+        </div>
+        <div class="events-grid">
+          <div class="event-card">
+            <div class="event-card-top" style="background:var(--gold)"></div>
+            <div class="event-card-body">
+              <div class="event-tag tag-live"><span class="tag-dot"></span> Live jetzt</div>
+              <h3>Online-Hangout: Netzwerk Digitalstrategen</h3>
+              <div class="event-meta">
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Läuft seit 14:00 Uhr</div>
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> 11 Teilnehmende aktiv</div>
+              </div>
+              <div class="event-card-actions">
+                <button class="btn btn-primary btn-sm" onclick="showToast('Live-Call …')"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> Beitreten</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Chat …')">Chat</button>
+              </div>
+            </div>
+          </div>
+          <div class="event-card">
+            <div class="event-card-top" style="background:var(--accent)"></div>
+            <div class="event-card-body">
+              <div class="event-tag tag-upcoming">Bald</div>
+              <h3>HDFlead – Peer-to-Peer-Tandem, Modul 3</h3>
+              <div class="event-meta">
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Do., 22. Mai · 10:00 Uhr</div>
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> 2 Teilnehmende (Tandempaar)</div>
+              </div>
+              <div class="event-card-actions">
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Materialien …')">Materialien</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Vorab-Chat …')">Vorab-Chat</button>
+              </div>
+            </div>
+          </div>
+          <div class="event-card">
+            <div class="event-card-top" style="background:var(--ink)"></div>
+            <div class="event-card-body">
+              <div class="event-tag tag-past">Vergangen</div>
+              <h3>Strategische HE & KI – VPs & Prorektoren</h3>
+              <div class="event-meta">
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Mo., 28. April 2025</div>
+                <div class="event-meta-row"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 3 Materialien verfügbar</div>
+              </div>
+              <div class="event-card-actions">
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Aufzeichnung …')">▶ Aufzeichnung</button>
+                <button class="btn btn-ghost btn-sm" onclick="showToast('Materialien …')">Materialien</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diskussionen -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Aktuelle Diskussionen</div>
+          <a class="section-link" href="#" onclick="showToast('Alle Räume …'); return false">Alle Räume →</a>
+        </div>
+        <div class="discussion-thread">
+          <div class="discussion-header">
+            <div>
+              <div class="discussion-title">KI-Lab: Nachbereitung & offene Fragen</div>
+              <div class="discussion-meta">Veranstaltungsraum · 6. Mai 2025 · 14 Beiträge</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Diskussionsraum …')">Öffnen</button>
+          </div>
+          <div class="message-list">
+            <div class="message-item">
+              <div class="message-av av3">SK</div>
+              <div>
+                <div class="message-author">Sabine Krüger <span>Uni Freiburg · vor 2 Std.</span></div>
+                <div class="message-text">Super Session! Die Folien zu Prompt-Engineering sind besonders praxisnah – Folie 12 unbedingt ansehen.</div>
+              </div>
+            </div>
+            <div class="message-item">
+              <div class="message-av av2">TM</div>
+              <div>
+                <div class="message-author">Thomas Maier <span>TU München · vor 1 Std.</span></div>
+                <div class="message-text">Danke! Ich hatte noch eine Folgefrage zu den ethischen Leitlinien – wäre das für den nächsten Hangout ein Thema?</div>
+              </div>
+            </div>
+            <div class="message-item">
+              <div class="message-av av1">MH</div>
+              <div>
+                <div class="message-author">Maria Hoffmann <span>(ich) · vor 45 Min.</span></div>
+                <div class="message-text">Sehr guter Punkt. Ich würde das für das nächste Format vorschlagen. @Sabine – hast du noch Ressourcen dazu?</div>
+              </div>
+            </div>
+          </div>
+          <div class="discussion-input">
+            <div class="avatar-small" style="width:30px;height:30px;font-size:11px;flex-shrink:0">MH</div>
+            <div class="disc-input-field">Antworten …</div>
+            <button class="btn btn-blue btn-sm" onclick="showToast('Nachricht wird gesendet …')">Senden</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meine Materialien (umbenannt) -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Meine Materialien</div>
+          <a class="section-link" href="#" onclick="showToast('Alle Materialien …'); return false">Alle →</a>
+        </div>
+        <div class="materials-list">
+          <div class="material-item" onclick="showToast('Datei wird geöffnet …')">
+            <div class="material-icon mi-pdf">📄</div>
+            <div style="flex:1;min-width:0"><div class="material-name">Hochschulstrategie & KI – Impulsreferat</div><div class="material-meta">KI-Lab · 6. Mai 2025 · PDF, 2,4 MB</div></div>
+            <svg class="material-dl" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div class="material-item" onclick="showToast('Aufzeichnung wird abgespielt …')">
+            <div class="material-icon mi-video">🎬</div>
+            <div style="flex:1;min-width:0"><div class="material-name">Aufzeichnung: Strategische HE, 28. April</div><div class="material-meta">Stakeholder-Dialog · 28. April 2025 · Video, 87 Min.</div></div>
+            <svg class="material-dl" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+          <div class="material-item" onclick="showToast('Präsentation wird geöffnet …')">
+            <div class="material-icon mi-slides">📊</div>
+            <div style="flex:1;min-width:0"><div class="material-name">Prompt Engineering – Praxisleitfaden</div><div class="material-meta">KI-Lab · 6. Mai 2025 · PPTX, 5,1 MB</div></div>
+            <svg class="material-dl" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECHTE SPALTE -->
+    <div class="two-col-right">
+
+      <div>
+        <div class="section-header" style="margin-bottom:12px">
+          <div class="section-title" style="font-size:17px">Teilnehmende aus meinen Formaten</div>
+          <a class="section-link" href="#" onclick="showToast('Mitgliederverzeichnis …'); return false">Alle →</a>
+        </div>
+        <div class="members-row">
+          <div class="member-chip" onclick="showToast('Profil von Sabine Krüger …')"><div class="member-avatar mav3">SK</div><div><div class="member-chip-name">Sabine K.</div><div class="member-chip-inst">Uni Freiburg</div></div></div>
+          <div class="member-chip" onclick="showToast('Profil von Thomas Maier …')"><div class="member-avatar mav2">TM</div><div><div class="member-chip-name">Thomas M.</div><div class="member-chip-inst">TU München</div></div></div>
+          <div class="member-chip" onclick="showToast('Profil von Jana Richter …')"><div class="member-avatar mav4">JR</div><div><div class="member-chip-name">Jana R.</div><div class="member-chip-inst">FU Berlin</div></div></div>
+          <div class="member-chip" onclick="showToast('Profil von Lars Becker …')"><div class="member-avatar mav5">LB</div><div><div class="member-chip-name">Lars B.</div><div class="member-chip-inst">Uni Köln</div></div></div>
+          <div class="member-chip" onclick="showToast('Profil von Petra Wolf …')"><div class="member-avatar mav1">PW</div><div><div class="member-chip-name">Petra W.</div><div class="member-chip-inst">RWTH Aachen</div></div></div>
+          <div class="member-chip" onclick="showToast('Mitgliederverzeichnis …')"><div class="member-avatar" style="background:var(--cream);color:var(--ink-soft);border:1px solid var(--border-strong);font-size:10px">+342</div><div><div class="member-chip-name">Weitere</div><div class="member-chip-inst">Verzeichnis</div></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Schnellaktionen</div></div>
+        <div class="panel-body" style="display:flex;flex-direction:column;gap:8px">
+          <button class="quick-btn" onclick="showToast('Mitgliedersuche …')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Mitglieder suchen</button>
+          <button class="quick-btn" onclick="showToast('Direktnachricht …')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Direktnachricht senden</button>
+          <button class="quick-btn" onclick="showToast('Formate …')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Für Format anmelden</button>
+          <button class="quick-btn" onclick="showToast('Materialienarchiv …')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Alle Materialien durchsuchen</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function toggleFormats() {
+    const sub = document.getElementById('fmt-sub');
+    const arrow = document.getElementById('fmt-arrow');
+    const open = sub.classList.toggle('open');
+    arrow.classList.toggle('open', open);
+  }
+</script>
+</body>
+</html>
